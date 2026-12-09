@@ -1,0 +1,13 @@
+dotnet add package Microsoft.EntityFrameworkCore --version 8.0
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 8.0
+
+dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 8.0
+//Swagger UI
+dotnet add package Swashbuckle.AspNetCore
+
+Authentication
+dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 8.0
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 8.0
+
+//Monitor
+dotnet add package Azure.Monitor.OpenTelemetry.AspNetCore
