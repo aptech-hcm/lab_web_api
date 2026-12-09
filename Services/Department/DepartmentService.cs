@@ -33,5 +33,10 @@ namespace employee_management.Service
 
             return new DepartmentResponse(department.Name);
         }
+
+        // public  Task<DepartmentResponse> GetAll(DepartmentRequest request)
+        // {
+        //     return;
+        // }
     }
 }

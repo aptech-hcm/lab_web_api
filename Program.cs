@@ -10,6 +10,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 builder.Services.AddScoped<IDepartment, DepartmentService>();
+builder.Services.AddScoped<IEmployee, EmployeeService>();
 
 var app = builder.Build();
 
