@@ -25,7 +25,7 @@ namespace employee_management.DTO
         string FullName,
         string Email,
         decimal Salary,
-        [property: JsonIgnore]
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         string? DepartmentName
     );
 }

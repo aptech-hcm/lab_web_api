@@ -44,9 +44,48 @@ namespace employee_management.Service
             );
         }
 
-        // public  Task<DepartmentResponse> GetAll(DepartmentRequest request)
-        // {
-        //     return;
-        // }
+        public async Task<EmployeeResponse> FindById(int Id)
+        {
+            var employee = await _appDb.Employees.Include(e => e.Department).
+                Where( e => e.Id == Id).FirstOrDefaultAsync();
+            if (employee is null)
+            {
+                throw new NotFoundException("Nhân viên không tồn tại!");
+            }
+
+            return new EmployeeResponse(
+                employee.Id,
+                employee.FullName!,
+                employee.Email!,
+                employee.Salary,
+                employee.Department!.Name
+            );
+        }
+
+        public async Task<List<EmployeeResponse>> FindAll(string? name)
+        {
+            var employees = new List<EmployeeResponse>();
+
+            var query = _appDb.Employees.Include(e => e.Department).AsNoTracking();
+            if (name is not null)
+            {
+                query = query.Where(e => e.FullName!.Contains(name));
+            }
+
+            foreach (var employee in await query.ToListAsync())
+            {
+                var item = new EmployeeResponse(
+                    employee.Id,
+                    employee.FullName!,
+                    employee.Email!,
+                    employee.Salary,
+                    employee.Department!.Name
+                );
+
+                employees.Add(item);
+            }
+
+            return employees;
+        }
     }
 }

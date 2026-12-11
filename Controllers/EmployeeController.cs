@@ -34,15 +34,24 @@ namespace employee_management.Controller
         }
         
         [HttpGet("{id}")]
-        public IActionResult GetDetail([FromRoute] int id)
+        public async Task<IActionResult> GetEmployee([FromRoute] int id)
         {
-            return Ok();
+            try
+            {
+                var resp = await _service.FindById(id);
+                return Ok(resp);
+            }
+            catch (NotFoundException err)
+            {
+               return NotFound(new {message = err.Message});
+            }
         }
 
         [HttpGet()]
-        public IActionResult GetAll([FromQuery] string name, string orderBy)
+        public async Task<IActionResult> GetAll([FromQuery] string? name)
         {
-            return Ok();
+            var resp = await _service.FindAll(name);
+            return Ok(resp);
         } 
     }
 }
