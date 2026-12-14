@@ -5,9 +5,12 @@ dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFramework
 //Swagger UI
 dotnet add package Swashbuckle.AspNetCore
 
-Authentication
-dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 8.0
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 8.0
+//Authentication
+dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore --version 10.0
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.0
 
 //Monitor
 dotnet add package Azure.Monitor.OpenTelemetry.AspNetCore
+//Version
+dotnet add package Asp.Versioning.Mvc --version 10.0
+dotnet add package Asp.Versioning.Mvc.ApiExplorer --version 10.0

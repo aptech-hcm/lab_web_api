@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace employee_management.DTO
+namespace employee_management.DTO.V1
 {
-    public record EmployeeRequest(
+    public record EmployeeRequestV1(
         [Required(ErrorMessage = "Họ tên không rỗng!")]
         [StringLength(255)]
         string FullName,
@@ -20,7 +20,7 @@ namespace employee_management.DTO
         int DepartId
     );
 
-    public record EmployeeResponse(
+    public record EmployeeResponseV1(
         int Id,
         string FullName,
         string Email,

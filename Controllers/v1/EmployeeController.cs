@@ -1,12 +1,15 @@
-using employee_management.DTO;
+using Asp.Versioning;
+using employee_management.DTO.V1;
 using employee_management.Exceptions;
 using employee_management.Interface;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace employee_management.Controller
+namespace employee_management.Controller.V1
 {
     [ApiController]
-    [Route("/api/employees")]
+    [ApiVersion("1.0")]
+    [Route("/api/v{version:apiVersion}/employees")]
     public class EmployeeController : ControllerBase
     {
         private readonly IEmployee _service;
@@ -16,7 +19,7 @@ namespace employee_management.Controller
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] EmployeeRequest request)
+        public async Task<IActionResult> Create([FromBody] EmployeeRequestV1 request)
         {
             try
             {
@@ -34,12 +37,13 @@ namespace employee_management.Controller
         }
         
         [HttpGet("{id}")]
+        [Authorize(Roles = "Admin, User")]
         public async Task<IActionResult> GetEmployee([FromRoute] int id)
         {
             try
             {
                 var resp = await _service.FindById(id);
-                return Ok(resp);
+                return Ok(new EmployeeResponseV1(resp.Id, resp.FullName!, resp.Email!, resp.Salary, resp.Department!.Name));
             }
             catch (NotFoundException err)
             {
@@ -52,6 +56,14 @@ namespace employee_management.Controller
         {
             var resp = await _service.FindAll(name);
             return Ok(resp);
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin", Policy = "CanDelete")]
+        public async Task<IActionResult> Delete([FromRoute] int id)
+        {
+            // var resp = await _service.FindAll(name);
+            return Ok();
         } 
     }
 }
