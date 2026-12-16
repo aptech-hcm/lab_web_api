@@ -81,6 +81,11 @@ builder.Services.AddAuthorization(options =>
     });
 });
 
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+   options.Configuration = builder.Configuration.GetConnectionString("Redis");
+});
+
 builder.Services.AddScoped<IDepartment, DepartmentService>();
 builder.Services.AddScoped<IEmployee, EmployeeService>();
 builder.Services.AddScoped<IAuth, AuthService>();

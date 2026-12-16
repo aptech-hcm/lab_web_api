@@ -5,15 +5,18 @@ using employee_management.Exceptions;
 using employee_management.Interface;
 using employee_management.Model;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace employee_management.Service
 {
     public class EmployeeService : IEmployee
     {
         private readonly AppDbContext _appDb;
-        public EmployeeService(AppDbContext appDb)
+        private readonly IDistributedCache _cache;
+        public EmployeeService(AppDbContext appDb, IDistributedCache cache)
         {
             _appDb = appDb;
+            _cache = cache;
         }
 
         public async Task<EmployeeResponseV1> Insert(EmployeeRequestV1 request)
@@ -47,12 +50,17 @@ namespace employee_management.Service
 
         public async Task<Employee> FindById(int Id)
         {
+            //Cache
+            //_cache.GetString("emp");
+
             var employee = await _appDb.Employees.Include(e => e.Department).
                 Where( e => e.Id == Id).FirstOrDefaultAsync();
             if (employee is null)
             {
                 throw new NotFoundException("Nhân viên không tồn tại!");
             }
+            //Cache
+            //_cache.SetString("emp", "abc");
 
             return employee;
         }

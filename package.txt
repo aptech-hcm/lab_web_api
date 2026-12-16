@@ -14,3 +14,5 @@ dotnet add package Azure.Monitor.OpenTelemetry.AspNetCore
 //Version
 dotnet add package Asp.Versioning.Mvc --version 10.0
 dotnet add package Asp.Versioning.Mvc.ApiExplorer --version 10.0
+//Cache
+dotnet add package Microsoft.Extensions.Caching.StackExchangeRedis --version 10.0.0

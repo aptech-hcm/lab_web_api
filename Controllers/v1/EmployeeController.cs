@@ -37,7 +37,7 @@ namespace employee_management.Controller.V1
         }
         
         [HttpGet("{id}")]
-        [Authorize(Roles = "Admin, User")]
+        //[Authorize(Roles = "Admin, User")]
         public async Task<IActionResult> GetEmployee([FromRoute] int id)
         {
             try
