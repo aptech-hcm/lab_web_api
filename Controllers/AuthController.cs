@@ -21,15 +21,28 @@ namespace employee_management.Controller
             try
             {
                 var resp = await _service.Insert(request);
-                return Created("", resp);
+                return Created("", new ApiResponse<RegisterResponse>
+                {
+                    Success = true,
+                    Message = "Đăng ký thành công!",
+                    Data = resp
+                });
             }
             catch (ConflictException err)
             {
-                return Conflict(new {message = err.Message});
+                return Conflict(new ApiResponse<RegisterResponse>
+                {
+                    Success = false,
+                    Message = err.Message,
+                });
             }
             catch (Exception err)
             {
-                return StatusCode(500, new {message = err.Message});
+                return StatusCode(500, new ApiResponse<RegisterResponse>
+                {
+                    Success = false,
+                    Message = err.Message,
+                });
             }
         }
 

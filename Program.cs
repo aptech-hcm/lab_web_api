@@ -86,6 +86,14 @@ builder.Services.AddStackExchangeRedisCache(options =>
    options.Configuration = builder.Configuration.GetConnectionString("Redis");
 });
 
+builder.Services.AddCors(options =>
+{
+   options.AddPolicy("CORS", policy =>
+   {
+      policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); 
+   });
+});
+
 builder.Services.AddScoped<IDepartment, DepartmentService>();
 builder.Services.AddScoped<IEmployee, EmployeeService>();
 builder.Services.AddScoped<IAuth, AuthService>();
@@ -99,7 +107,7 @@ var app = builder.Build();
 //     DropDatabase(db);
 //     CreateDatabase(db);
 // }
-
+app.UseCors("CORS");
 app.MapControllers();
 app.UseAuthentication();
 app.UseAuthorization();

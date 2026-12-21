@@ -32,3 +32,12 @@ docker rmi your-name-image
 
 #Delete Container
 docker rm your-name-container
+#Docker Compose
+#Update code
+docker compose up -d --build
+
+#Update file compose
+docker compose up -d
+
+#Stop and Delete conatiner
+docker compose down

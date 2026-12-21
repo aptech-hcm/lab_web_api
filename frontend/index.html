@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Web API 1.0 — Quản lý Nhân sự & JWT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 fade-in">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-semibold text-slate-900">Xác nhận thao tác</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+          Hủy
+        </button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 text-sm font-medium text-white bg-rose-600 rounded-xl hover:bg-rose-700 transition">
+          Xác nhận xóa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employee Detail Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">GET</span>
+          <h3 class="text-base font-semibold text-slate-900">Chi tiết nhân viên</h3>
+        </div>
+        <button id="detail-close-btn" type="button" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="detail-body" class="space-y-3 text-sm"></div>
+      <div class="mt-6 flex justify-end">
+        <button id="detail-done-btn" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">My Web API 1.0</h1>
+          <p class="text-[11px] text-slate-500 truncate">Quản lý Nhân viên & Phòng ban · JWT Bearer</p>
+        </div>
+      </div>
+
+      <div id="header-auth-area" class="flex items-center gap-2 shrink-0">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- AUTH VIEW -->
+    <section id="auth-view" class="max-w-md mx-auto mt-4 sm:mt-8 fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Auth Tabs -->
+        <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50/70">
+          <button id="tab-login-btn" type="button" class="py-3.5 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 bg-white transition">
+            Đăng nhập
+          </button>
+          <button id="tab-register-btn" type="button" class="py-3.5 text-sm font-medium text-slate-500 border-b-2 border-transparent hover:text-slate-800 transition">
+            Đăng ký
+          </button>
+        </div>
+
+        <div class="p-6">
+          <div class="mb-5">
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-medium mb-2">
+              <span class="font-bold">POST</span>
+              <span id="auth-endpoint-label" class="code-font">/login</span>
+            </div>
+            <h2 id="auth-heading" class="text-lg font-bold text-slate-900">Đăng nhập nhận JWT</h2>
+            <p id="auth-subheading" class="text-xs text-slate-500 mt-0.5">Xác thực tài khoản để gọi các API được bảo vệ bằng Bearer Token.</p>
+          </div>
+
+          <form id="auth-form" class="space-y-4">
+            <div>
+              <label for="auth-base-url" class="block text-xs font-medium text-slate-700 mb-1.5">API Base URL</label>
+              <div class="relative">
+                <i data-lucide="globe" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="auth-base-url" type="url" required placeholder="https://localhost:7001" class="w-full pl-9 pr-3 py-2.5 text-sm code-font bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="auth-email" class="block text-xs font-medium text-slate-700 mb-1.5">Email</label>
+              <div class="relative">
+                <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="auth-email" type="email" required placeholder="user@company.vn" class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="auth-password" class="block text-xs font-medium text-slate-700 mb-1.5">Mật khẩu</label>
+              <div class="relative">
+                <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="auth-password" type="password" required placeholder="••••••••" class="w-full pl-9 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition" />
+                <button id="toggle-pw-btn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" aria-label="Ẩn/hiện mật khẩu">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <button id="auth-submit-btn" type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span id="auth-submit-text">Đăng nhập</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP VIEW -->
+    <section id="app-view" class="hidden fade-in space-y-5">
+
+      <!-- Navigation Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <nav class="inline-flex bg-white border border-slate-200 rounded-xl p-1 shadow-sm overflow-x-auto max-w-full">
+          <button data-tab="employees" type="button" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition bg-indigo-600 text-white whitespace-nowrap">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Nhân viên</span>
+          </button>
+          <button data-tab="departments" type="button" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900 whitespace-nowrap">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+            <span>Phòng ban</span>
+          </button>
+          <button data-tab="jwt" type="button" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900 whitespace-nowrap">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+            <span>JWT & API Log</span>
+          </button>
+        </nav>
+
+        <div id="token-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="token-status-text">JWT hợp lệ</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: EMPLOYEES -->
+      <div id="panel-employees" class="tab-panel space-y-5">
+        <!-- Stats row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Tổng nhân viên</p>
+              <p id="stat-emp-count" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Phòng ban đã tạo</p>
+              <p id="stat-dept-count" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <i data-lucide="building-2" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Tổng quỹ lương</p>
+              <p id="stat-total-salary" class="text-2xl font-bold text-slate-900 mt-0.5">0 ₫</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          <!-- Add Employee Form -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 lg:col-span-1">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-sm font-bold text-slate-900">Thêm nhân viên</h2>
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-50 text-blue-700 border border-blue-200 code-font">POST /api/v1/employees</span>
+            </div>
+
+            <form id="employee-form" class="space-y-3.5">
+              <div>
+                <label for="emp-fullname" class="block text-xs font-medium text-slate-700 mb-1">Họ và tên <span class="text-slate-400">(fullName)</span></label>
+                <input id="emp-fullname" type="text" required placeholder="Nguyễn Văn A" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+              </div>
+              <div>
+                <label for="emp-email" class="block text-xs font-medium text-slate-700 mb-1">Email <span class="text-slate-400">(email)</span></label>
+                <input id="emp-email" type="email" required placeholder="nva@company.vn" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="emp-salary" class="block text-xs font-medium text-slate-700 mb-1">Lương <span class="text-slate-400">(salary)</span></label>
+                  <input id="emp-salary" type="number" step="any" min="0" required placeholder="15000000" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+                </div>
+                <div>
+                  <label for="emp-departid" class="block text-xs font-medium text-slate-700 mb-1">Mã PB <span class="text-slate-400">(departId)</span></label>
+                  <input id="emp-departid" type="number" min="1" list="dept-id-suggestions" required placeholder="1" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+                  <datalist id="dept-id-suggestions"></datalist>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Tạo nhân viên</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Employee List & Search -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900">Danh sách nhân viên</h2>
+                  <p class="text-[11px] text-slate-500 code-font">GET /api/v1/employees?name=... · GET /{id} · DELETE</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="refresh-emp-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200 rounded-lg hover:bg-slate-200 transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Tải lại</span>
+                  </button>
+                  <button id="delete-all-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition" title="Gọi DELETE /api/v1/employees">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>DELETE /employees</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <form id="search-name-form" class="sm:col-span-2 flex gap-2">
+                  <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input id="search-name-input" type="text" placeholder="Tìm theo tên (query ?name=...)" class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+                  </div>
+                  <button type="submit" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition whitespace-nowrap">
+                    Tìm
+                  </button>
+                </form>
+
+                <form id="lookup-id-form" class="flex gap-2">
+                  <input id="lookup-id-input" type="number" min="1" placeholder="ID (vd: 1)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+                  <button type="submit" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition whitespace-nowrap">
+                    GET ID
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="px-4 py-3">ID</th>
+                    <th class="px-4 py-3">Nhân viên</th>
+                    <th class="px-4 py-3">Phòng ban</th>
+                    <th class="px-4 py-3 text-right">Lương</th>
+                    <th class="px-4 py-3 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="employee-table-body" class="divide-y divide-slate-100 text-sm">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+            <div id="employee-empty" class="hidden p-10 text-center">
+              <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="user-x" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-medium text-slate-700">Chưa có dữ liệu nhân viên</p>
+              <p class="text-xs text-slate-500 mt-1">Bấm Tải lại để gọi GET /api/v1/employees hoặc tạo nhân viên mới.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DEPARTMENTS -->
+      <div id="panel-departments" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:col-span-1">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-sm font-bold text-slate-900">Tạo phòng ban</h2>
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-50 text-blue-700 border border-blue-200 code-font">POST</span>
+            </div>
+            <p class="text-[11px] text-slate-500 code-font mb-3">/api/departments</p>
+
+            <form id="department-form" class="space-y-3.5">
+              <div>
+                <label for="dept-name" class="block text-xs font-medium text-slate-700 mb-1">Tên phòng ban <span class="text-slate-400">(name)</span></label>
+                <input id="dept-name" type="text" required placeholder="VD: Phòng Kỹ thuật" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Thêm phòng ban</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Phòng ban đã tạo từ API</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Swagger chưa có GET /api/departments nên mục này ghi nhớ các phòng ban trả về từ POST /api/departments để gợi ý nhanh <code class="code-font text-indigo-600">departId</code>.</p>
+              </div>
+            </div>
+            <div id="department-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: JWT & API LOG -->
+      <div id="panel-jwt" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+          <!-- JWT Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">JWT Bearer Token</h2>
+                <p class="text-xs text-slate-500">Tự động đính kèm vào header <code class="code-font text-indigo-600">Authorization: Bearer ...</code></p>
+              </div>
+              <button id="copy-token-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Sao chép</span>
+              </button>
+            </div>
+
+            <div>
+              <label for="raw-jwt-input" class="block text-xs font-medium text-slate-700 mb-1">Raw Token (có thể dán token khác để test)</label>
+              <textarea id="raw-jwt-input" rows="3" class="w-full p-3 text-xs code-font bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 break-all"></textarea>
+              <div class="flex justify-end mt-2">
+                <button id="apply-jwt-btn" type="button" class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition">
+                  Áp dụng Token
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 overflow-x-auto">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-rose-400 mb-1.5">Header</p>
+                <pre id="jwt-header-json" class="text-xs code-font whitespace-pre-wrap break-words"></pre>
+              </div>
+              <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 overflow-x-auto">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-violet-400 mb-1.5">Payload</p>
+                <pre id="jwt-payload-json" class="text-xs code-font whitespace-pre-wrap break-words"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- API Settings & Log Card -->
+          <div class="space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+              <h2 class="text-sm font-bold text-slate-900">Cấu hình API Base URL</h2>
+              <div class="flex gap-2">
+                <input id="settings-base-url" type="url" placeholder="https://localhost:7001" class="flex-1 px-3 py-2 text-xs code-font bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="save-url-btn" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition">
+                  Lưu
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500">Hoặc đặt cố định trong <code class="code-font text-indigo-600">js/config.js</code> qua biến <code class="code-font">DEFAULT_BASE_URL</code>.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-slate-900">Nhật ký Request / Response</h2>
+                <button id="clear-log-btn" type="button" class="text-xs text-slate-500 hover:text-rose-600 font-medium transition">Xóa log</button>
+              </div>
+              <div id="api-log-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>OpenAPI 3.0.4 · My Web API 1.0</span>
+      <span>Bearer JWT Auth · Direct API</span>
+    </div>
+  </footer>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/utils.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
