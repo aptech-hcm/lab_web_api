@@ -6,7 +6,7 @@ services:
 
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "${MSSSQL_SA_PASSWORD: ?Set MSSSQL_SA_PASSWORD in .env}"
+      MSSQL_SA_PASSWORD: "${MSSSQL_SA_PASSWORD:?Set MSSSQL_SA_PASSWORD in .env}"
       MSSQL_PID: "Developer"
 
     ports:
@@ -37,8 +37,8 @@ services:
     networks:
       - app-network
 
-# volumes:
-#   sqlserver_data:
+volumes:
+  sqlserver_data:
 
 networks:
   app-network:
