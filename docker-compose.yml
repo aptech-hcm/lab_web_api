@@ -1,21 +1,21 @@
 services:
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: sqlserver
-    restart: unless-stopped
+  # sqlserver:
+  #   image: mcr.microsoft.com/mssql/server:2022-latest
+  #   container_name: sqlserver
+  #   restart: unless-stopped
 
-    environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
-      MSSQL_PID: "Developer"
+  #   environment:
+  #     ACCEPT_EULA: "Y"
+  #     MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+  #     MSSQL_PID: "Developer"
 
-    ports:
-      - "1433:1433"
+  #   ports:
+  #     - "1433:1433"
 
-    volumes:
-      - sqlserver_data:/var/opt/mssql
-    networks:
-      - app-network
+  #   volumes:
+  #     - sqlserver_data:/var/opt/mssql
+  #   networks:
+  #     - app-network
   api:
     build:
       context: .
@@ -24,8 +24,8 @@ services:
       ASPNETCORE_HTTP_PORTS: 8080
     ports:
       - "${API_PORT:-8080}:8080"
-    networks:
-      - app-network
+    # networks:
+    #   - app-network
   frontend:
     build:
       context: ./frontend
@@ -34,13 +34,13 @@ services:
       - "${FRONTEND_PORT:-80}:80"
     depends_on:
       - api
-    networks:
-      - app-network
+    # networks:
+    #   - app-network
 
-volumes:
-  sqlserver_data:
+# volumes:
+#   sqlserver_data:
 
-networks:
-  app-network:
-    external: true
-    name: app-network
+# networks:
+#   app-network:
+#     external: true
+#     name: app-network
