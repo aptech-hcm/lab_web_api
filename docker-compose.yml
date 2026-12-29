@@ -49,6 +49,13 @@ services:
     image: ghcr.io/aptech-hcm/lab_web_api-api:latest
     environment:
       ASPNETCORE_HTTP_PORTS: 8080
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: ${DB_CONNECTION_STRING}
+      ConnectionStrings__Redis: ${REDIS_CONNECTION_STRING}
+      Jwt__Key: ${JWT_KEY}
+      Jwt__Issuser: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      Jwt__ExpireMinutes: ${JWT_EXPIRE_MINUTES}
     ports:
       - "${API_PORT:-8080}:8080"
     # networks:
