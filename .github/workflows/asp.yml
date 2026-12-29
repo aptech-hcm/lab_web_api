@@ -86,11 +86,20 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          timeout: 2m
+          command_timeout: 30m
           envs: GHCR_USER,GHCR_TOKEN
           script: |
             set -eu
             cd ~/educloud/lab_web_api
             trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+            echo "Pulling images"
             docker compose pull
-            docker compose up -d --remove-orphans
+
+            echo "Replacing containers"
+            docker compose up -d --remove-orphans --timeout 20
+
+            echo "Checking containers"
+            docker compose ps
