@@ -58,12 +58,12 @@ namespace employee_management.Controller.V1
             return Ok(resp);
         }
 
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin", Policy = "CanDelete")]
-        public async Task<IActionResult> Delete([FromRoute] int id)
-        {
-            // var resp = await _service.FindAll(name);
-            return Ok();
-        } 
+        // [HttpDelete("{id}")]
+        // [Authorize(Roles = "Admin", Policy = "CanDelete")]
+        // public async Task<IActionResult> Delete([FromRoute] int id)
+        // {
+        //     // var resp = await _service.FindAll(name);
+        //     return Ok();
+        // } 
     }
 }
